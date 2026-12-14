@@ -98,10 +98,33 @@
   .bar .cap{font-family:var(--mono);font-size:13px;white-space:nowrap}
   .bar .nm{width:120px;flex:none;font-size:14px}
 
+  /* Cetak ke PDF: tiap slide tepat satu halaman lanskap 16:9 (13,333in × 7,5in).
+     Di browser pilih Ctrl/Cmd+P → Save as PDF, margin None, Background graphics ON. */
+  @page{size:13.333in 7.5in;margin:0}
   @media print{
-    body{background:#fff}
-    .deck{max-width:none;padding:0}
-    .slide{page-break-after:always;border:0;border-radius:0;box-shadow:none;min-height:0;padding:34px 40px}
+    html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .deck{max-width:none;margin:0;padding:0}
+    .slide{
+      width:13.333in;height:7.5in;margin:0;padding:0.46in 0.62in;
+      border:0;border-radius:0;box-shadow:none;min-height:0;overflow:hidden;
+      break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;
+    }
+    .slide:last-child{break-after:auto;page-break-after:auto}
+    .slide::after{right:0.34in;bottom:0.26in}
+    /* Kunci layout kolom: saat mencetak, lebar layout bisa terbaca lebih sempit
+       sehingga media query mobile ikut aktif dan merontokkan kolom jadi satu —
+       isinya lalu terpotong. Ditegaskan ulang di sini. */
+    .cols{grid-template-columns:1fr 1fr !important}
+    .cols-3{grid-template-columns:repeat(3,1fr) !important}
+    /* Rapatkan sedikit agar slide terpadat tetap muat utuh dalam satu halaman. */
+    pre{font-size:12.4px;line-height:1.52;padding:12px 15px;margin:5px 0 10px}
+    p,ul{margin-bottom:9px}
+    li{margin-bottom:5px}
+    h3{margin:15px 0 6px}
+    table{margin:5px 0 10px}
+    th,td{padding:6px 10px}
+    .card p,.card ul{margin-bottom:5px}
+    .flow{gap:7px}
   }
   @media(max-width:820px){
     .cols,.cols-3{grid-template-columns:1fr}

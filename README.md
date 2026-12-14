@@ -35,8 +35,10 @@ npm run dev     # demo di http://localhost:4000
 Tidak ada dependensi yang perlu dipasang — seluruh kode memakai Node.js ≥ 20 dan API
 browser standar, tanpa framework dan tanpa bundler, mengikuti gaya project asalnya.
 
-Presentasi: buka `presentasi/index.html` di browser (panah kiri/kanan untuk berpindah
-slide, Ctrl/Cmd+P untuk mencetak ke PDF).
+**Presentasi:** buka `presentasi/Presentasi-SDA-FastRep.pdf` (siap ditayangkan, 17 slide
+16:9) atau `presentasi/Presentasi-SDA-FastRep.pptx` bila ingin mengeditnya di PowerPoint.
+Sumbernya ada di `presentasi/index.html` — ubah di sana lalu cetak ulang ke PDF dari
+browser (margin None, Background graphics ON).
 
 ---
 
@@ -47,7 +49,9 @@ slide, Ctrl/Cmd+P untuk mencetak ke PDF).
 | [`docs/01-audit-dan-rencana-integrasi.md`](docs/01-audit-dan-rencana-integrasi.md) | Hasil audit codebase FastRepRev, data nyata yang ditemukan, celah yang menjadi dasar implementasi, dan rencana berkas |
 | [`docs/02-laporan-sda.md`](docs/02-laporan-sda.md) | **Laporan/paper lengkap** — studi kasus, cara kerja tiap materi, keterkaitannya, analisis kompleksitas, pengujian, kesimpulan |
 | [`docs/03-integrasi-ke-fastreprev.md`](docs/03-integrasi-ke-fastreprev.md) | Panduan langkah demi langkah menempelkan modul ke FastRepRev, verifikasi, dan cara membatalkannya |
-| [`presentasi/index.html`](presentasi/index.html) | Slide presentasi (17 slide, HTML mandiri) |
+| [`presentasi/Presentasi-SDA-FastRep.pdf`](presentasi/Presentasi-SDA-FastRep.pdf) | **Slide siap presentasi** — 17 halaman, 16:9, tinggal buka dan tayangkan fullscreen |
+| [`presentasi/Presentasi-SDA-FastRep.pptx`](presentasi/Presentasi-SDA-FastRep.pptx) | Versi PowerPoint yang bisa diedit (native, bukan gambar) |
+| [`presentasi/index.html`](presentasi/index.html) | Sumber slide dalam HTML — panah kiri/kanan untuk berpindah, Ctrl/Cmd+P untuk cetak ulang ke PDF |
 
 ---
 
