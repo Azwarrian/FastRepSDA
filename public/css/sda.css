@@ -1,0 +1,157 @@
+/* =====================================================================
+   Gaya tambahan untuk halaman Admin · Struktur Data & Algoritma
+   (#/admin/sda). Hanya menambah kelas baru berawalan .sda- dan tidak
+   menimpa satu pun selektor milik app.css, sehingga halaman FastRep yang
+   sudah berjalan tidak berubah tampilannya.
+
+   Pasang setelah app.css:
+     <link rel="stylesheet" href="/css/app.css">
+     <link rel="stylesheet" href="/css/sda.css">
+   ===================================================================== */
+
+.sda-step { margin-bottom: 18px; }
+
+.sda-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  background: var(--pri-soft);
+  border: 1px solid var(--pri-line);
+  color: var(--pri-strong);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+
+.sda-note {
+  padding: 10px 14px 2px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sda-note p { margin: 0 0 8px; }
+.sda-note .mono { font-size: 13px; }
+
+.sda-h4 {
+  margin: 10px 0 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--pri-strong);
+}
+
+.sda-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 4px 14px 14px;
+}
+@media (max-width: 860px) { .sda-cols { grid-template-columns: 1fr; } }
+
+.sda-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.sda-check input { accent-color: var(--pri); }
+
+/* ---------- Daftar antrean ---------- */
+.sda-queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.sda-queue li {
+  display: grid;
+  grid-template-columns: 82px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface);
+  font-size: 14px;
+}
+.sda-queue li:last-child { border-bottom: 0; }
+.sda-queue li.is-front {
+  background: var(--pri-soft);
+  box-shadow: inset 3px 0 0 var(--pri);
+}
+.sda-queue.is-batch li { box-shadow: inset 3px 0 0 var(--acc-line); }
+
+.sda-q-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sda-q-item small { color: var(--muted, #5b6066); font-size: 12px; }
+.sda-q-tail { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+/* ---------- Peta graf ---------- */
+.sda-graph-wrap {
+  padding: 8px 14px 14px;
+  overflow-x: auto;
+}
+.sda-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
+}
+
+.sda-edge { stroke: var(--line); stroke-width: 1.5; }
+.sda-edge.is-route { stroke: var(--pri); stroke-width: 3.5; }
+
+.sda-edge-w {
+  fill: #8b8f94;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.sda-edge-w.is-route { fill: var(--pri-strong); font-weight: 600; }
+
+.sda-node { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.sda-node.is-stop { fill: var(--pri); stroke: var(--pri-strong); }
+.sda-node.is-depot { fill: var(--acc); stroke: var(--acc-strong); }
+
+.sda-node-t {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.sda-node.is-stop + .sda-node-t,
+.sda-node.is-depot + .sda-node-t { fill: #fff; }
+
+.sda-node-s {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--pri-strong);
+  font-weight: 600;
+}
+
+.sda-svg-title {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+/* ---------- Kerangka khusus harness demo FastRepSDA ---------- */
+.sda-demo-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.sda-demo-head img { width: 30px; height: 30px; border-radius: var(--r-sm); }
+.sda-demo-head b { font-size: 15px; }
+.sda-demo-head small { display: block; color: #5b6066; font-size: 12px; }
+.sda-demo-main { padding: 18px; max-width: 1180px; margin: 0 auto; }

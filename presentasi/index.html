@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastRep SDA — Graph, Queue, Searching &amp; Sorting</title>
+<style>
+  :root{
+    --pri:#0f5e4f; --pri-strong:#0a4a3e; --pri-soft:#e4efeb; --pri-line:#b9d3cb;
+    --acc:#c2410c; --acc-soft:#fdeee4; --acc-line:#f2c3a6;
+    --ink:#16191d; --muted:#5b6066; --line:#d8d9d3; --line-soft:#e8e8e3;
+    --paper:#f3f3ef; --surface:#fff;
+    --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--font)}
+
+  .deck{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+  .slide{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:44px 52px;margin:0 0 26px;min-height:600px;
+    display:flex;flex-direction:column;position:relative;
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .slide::after{
+    content:attr(data-n);position:absolute;right:20px;bottom:14px;
+    font-family:var(--mono);font-size:12px;color:#9aa0a6;
+  }
+  .kicker{
+    font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--pri);margin:0 0 10px;
+  }
+  h1{font-size:40px;line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+  h2{font-size:29px;line-height:1.2;margin:0 0 18px;letter-spacing:-.015em}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--pri-strong)}
+  p{font-size:17px;line-height:1.6;margin:0 0 12px;max-width:78ch}
+  .lead{font-size:19px;color:var(--muted)}
+  ul{font-size:17px;line-height:1.62;margin:0 0 12px;padding-left:22px;max-width:78ch}
+  li{margin-bottom:7px}
+  li::marker{color:var(--pri)}
+  b,strong{font-weight:650}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .muted{color:var(--muted)}
+  .big{font-size:48px;font-weight:650;letter-spacing:-.02em;color:var(--pri);line-height:1.05}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+  .cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+  .card{background:var(--paper);border:1px solid var(--line-soft);border-radius:8px;padding:16px 18px}
+  .card h4{margin:0 0 8px;font-size:15px;color:var(--pri-strong)}
+  .card p,.card ul{font-size:15px;margin-bottom:6px}
+
+  .stat{background:var(--pri-soft);border:1px solid var(--pri-line);border-radius:8px;padding:16px 18px;text-align:center}
+  .stat .n{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--pri-strong);display:block;line-height:1.15}
+  .stat .l{font-size:13px;color:var(--muted);display:block;margin-top:5px}
+
+  table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 14px}
+  th,td{border-bottom:1px solid var(--line-soft);padding:7px 10px;text-align:left}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+  td.n,th.n{text-align:right;font-family:var(--mono)}
+  tr.hi td{background:var(--pri-soft);font-weight:600}
+
+  pre{
+    background:#13231f;color:#dbe7e2;border-radius:8px;padding:15px 17px;
+    font-family:var(--mono);font-size:13.5px;line-height:1.6;overflow-x:auto;margin:6px 0 14px;
+  }
+  pre .c{color:#7f9c92}
+  pre .k{color:#8fd3bd}
+  pre .s{color:#e7b78f}
+
+  .tag{
+    display:inline-block;padding:2px 9px;border-radius:4px;background:var(--pri-soft);
+    border:1px solid var(--pri-line);color:var(--pri-strong);
+    font-family:var(--mono);font-size:12px;font-weight:600;margin-right:6px;
+  }
+  .tag.acc{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc)}
+
+  .flow{display:flex;flex-direction:column;gap:9px;margin:4px 0 10px}
+  .flow .step{
+    display:grid;grid-template-columns:116px 1fr;gap:16px;align-items:center;
+    border:1px solid var(--line-soft);border-left:4px solid var(--pri);
+    border-radius:7px;padding:11px 15px;background:var(--surface);
+  }
+  .flow .step b{font-size:16px}
+  .flow .step small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+  .flow .step .lbl{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--pri);text-transform:uppercase;letter-spacing:.05em}
+  .flow .arrow{text-align:center;color:var(--pri);font-size:15px;line-height:1;margin:-3px 0}
+
+  .foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--line-soft);font-size:14px;color:var(--muted)}
+  .title-slide{justify-content:center;text-align:center;align-items:center}
+  .title-slide .meta{font-size:15px;color:var(--muted);line-height:1.8;margin-top:18px}
+  .title-slide a{color:var(--pri-strong)}
+
+  .bar{display:flex;align-items:center;gap:9px;margin:5px 0;font-size:14px}
+  .bar .fill{height:19px;background:var(--pri);border-radius:3px;min-width:2px}
+  .bar .fill.alt{background:var(--acc)}
+  .bar .cap{font-family:var(--mono);font-size:13px;white-space:nowrap}
+  .bar .nm{width:120px;flex:none;font-size:14px}
+
+  @media print{
+    body{background:#fff}
+    .deck{max-width:none;padding:0}
+    .slide{page-break-after:always;border:0;border-radius:0;box-shadow:none;min-height:0;padding:34px 40px}
+  }
+  @media(max-width:820px){
+    .cols,.cols-3{grid-template-columns:1fr}
+    .slide{padding:30px 24px}
+    h1{font-size:30px} h2{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 -->
+<section class="slide title-slide" data-n="1">
+  <p class="kicker">Tugas Struktur Data &amp; Algoritma</p>
+  <h1>Graph, Queue, Searching &amp; Sorting<br>pada Penanganan Laporan<br>Kerusakan Fasilitas Kampus</h1>
+  <p class="lead" style="max-width:62ch">Tiga materi SDA disusun sebagai <b>satu rantai kerja</b> di atas aplikasi
+    yang sudah berjalan — bukan tiga latihan terpisah.</p>
+  <div class="meta">
+    Studi kasus: <b>FastRep</b> — pelaporan fasilitas rusak<br>
+    Implementasi: <span class="mono">github.com/Azwarrian/FastRepSDA</span><br>
+    Project asal: <span class="mono">github.com/Azwarrian/FastRepRev</span> · <span class="mono">fastreprev.netlify.app</span>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="2">
+  <p class="kicker">Studi kasus</p>
+  <h2>FastRep: aplikasi yang sudah berjalan, dengan data nyata</h2>
+  <p>Civitas melaporkan fasilitas rusak, admin sarpras menanganinya, pelapor mengonfirmasi hasilnya.
+    Frontend JavaScript murni, backend Node serverless, basis data Supabase PostgreSQL.</p>
+  <div class="cols-3" style="margin:16px 0 20px">
+    <div class="stat"><span class="n">26</span><span class="l">laporan kerusakan</span></div>
+    <div class="stat"><span class="n">2</span><span class="l">gedung</span></div>
+    <div class="stat"><span class="n">13</span><span class="l">lantai</span></div>
+    <div class="stat"><span class="n">234</span><span class="l">ruangan</span></div>
+    <div class="stat"><span class="n">1.391</span><span class="l">aset terdata</span></div>
+    <div class="stat"><span class="n">67</span><span class="l">suara dukungan</span></div>
+  </div>
+  <p class="muted">Seluruh angka diambil dari basis data produksi pada 14 Desember 2026.
+    Lokasi nyata mencakup Area Lift, Taman &amp; Area Terbuka, Toilet, Musholla, Gym, dan Tata Usaha.</p>
+  <div class="foot">Tiket <span class="mono">FR-0001</span> … <span class="mono">FR-0026</span> · urgensi tinggi 8, sedang 11, rendah 7</div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="3">
+  <p class="kicker">Audit</p>
+  <h2>Tiga celah nyata di alur penanganan</h2>
+  <p>Bukan kebutuhan yang dibuat-buat demi tugas — ketiganya ditemukan saat membaca kode yang sudah ada.</p>
+  <div class="cols-3" style="margin-top:14px">
+    <div class="card">
+      <h4>1 · Tidak ada model spasial</h4>
+      <p>Lokasi hanya hierarki <span class="mono">gedung › lantai › ruangan</span>. Nol kolom jarak atau waktu tempuh.</p>
+      <p>Teknisi dengan 5 tiket di 2 gedung tidak punya dasar urutan kunjungan.</p>
+      <p><span class="tag">→ GRAPH</span></p>
+    </div>
+    <div class="card">
+      <h4>2 · "Antrean" baru sebatas nama</h4>
+      <p>Halaman "Antrian Penanganan" adalah hasil <span class="mono">ORDER BY</span> database.</p>
+      <p>Tanpa <span class="mono">enqueue</span>, <span class="mono">dequeue</span>, <span class="mono">peek</span>; tanpa beda FIFO vs prioritas.</p>
+      <p><span class="tag">→ QUEUE</span></p>
+    </div>
+    <div class="card">
+      <h4>3 · Search &amp; sort ada di database</h4>
+      <p>Didelegasikan ke PostgREST lewat <span class="mono">.or(ilike)</span> dan <span class="mono">.order()</span>.</p>
+      <p>Hasilnya benar, tetapi tidak ada algoritma di tingkat aplikasi yang bisa dianalisis.</p>
+      <p><span class="tag">→ SEARCHING &amp; SORTING</span></p>
+    </div>
+  </div>
+  <div class="foot">Batasan yang dipegang: <b>repo FastRepRev tidak diubah</b>, <b>database tidak diubah</b>.</div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="4">
+  <p class="kicker">Rancangan</p>
+  <h2>Satu alur, empat tahap berantai</h2>
+  <div class="flow">
+    <div class="step"><span class="lbl">Tahap 1<br>Searching</span>
+      <span><b>Menyaring 26 tiket menjadi kandidat</b>
+        <small>Binary search O(log n) untuk kode · sequential search O(n·m) untuk kata kunci · indeks hash O(1) untuk gedung &amp; kategori</small></span></div>
+    <div class="arrow">▼ &nbsp;kandidat tiket</div>
+    <div class="step"><span class="lbl">Tahap 2<br>Sorting</span>
+      <span><b>Mengurutkan kandidat</b>
+        <small>Merge sort O(n log n), stabil · tujuh kunci: urgensi, vote, tanggal, gedung, status, kode</small></span></div>
+    <div class="arrow">▼ &nbsp;daftar terurut</div>
+    <div class="step"><span class="lbl">Tahap 3<br>Queue</span>
+      <span><b>Mengisi antrean, mengambil batch kerja</b>
+        <small>enqueue() seluruh hasil · peek() tiket terdepan · dequeue() × batch → daftar kerja shift ini</small></span></div>
+    <div class="arrow">▼ &nbsp;batch kerja</div>
+    <div class="step"><span class="lbl">Tahap 4<br>Graph</span>
+      <span><b>Menyusun rute kunjungan teknisi</b>
+        <small>Lokasi → simpul · Dijkstra → matriks waktu tempuh · nearest-neighbour + 2-opt → urutan singgah</small></span></div>
+    <div class="arrow">▲ &nbsp;urutan singgah &amp; perkiraan tiba dikembalikan ke kartu antrean</div>
+  </div>
+  <div class="foot">Keluaran tiap tahap adalah masukan tahap berikutnya — dan tahap 4 mengisi balik tahap 3.</div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="5">
+  <p class="kicker">Materi 1 · Graph</p>
+  <h2>Memodelkan kampus: apa yang jadi vertex?</h2>
+  <div class="cols">
+    <div>
+      <h3>Vertex = titik singgah teknisi</h3>
+      <p>Satu lantai pada satu gedung, bukan satu ruangan.</p>
+      <p class="muted">234 ruangan akan membuat graf 15× lebih besar <b>tanpa mengubah urutan kunjungan</b> — begitu teknisi
+        tiba di sebuah lantai, pindah antar-ruangan hanya hitungan detik.</p>
+      <table>
+        <tr><td class="mono">POS</td><td>Pos Teknisi Sarpras (depot)</td></tr>
+        <tr><td class="mono">TAMAN</td><td>Taman &amp; Area Terbuka</td></tr>
+        <tr><td class="mono">A1–A7</td><td>Gedung A, lantai 1–7</td></tr>
+        <tr><td class="mono">B1–B6</td><td>Gedung B (Lab PLT), lantai 1–6</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Edge = jalur, berbobot menit</h3>
+      <table>
+        <thead><tr><th>Jalur</th><th class="n">Bobot</th></tr></thead>
+        <tbody>
+          <tr><td>Tangga antar lantai</td><td class="n">2,0</td></tr>
+          <tr><td>Lift lobi → lantai k</td><td class="n">1,8 + 0,3(k−1)</td></tr>
+          <tr><td>Koridor A1 ↔ B1</td><td class="n">3,0</td></tr>
+          <tr><td>Pos → lobi A</td><td class="n">4,0</td></tr>
+          <tr><td>Pos → Taman</td><td class="n">2,0</td></tr>
+        </tbody>
+      </table>
+      <p><b>Waktu</b>, bukan jarak meter — yang dibatasi pada shift teknisi adalah waktu,
+        dan naik lima lantai jelas lebih lama daripada berjalan lurus sejauh jarak yang sama.</p>
+      <p><span class="tag">15 simpul</span><span class="tag">24 sisi</span></p>
+    </div>
+  </div>
+  <div class="foot">Adjacency list dipilih karena graf <b>sparse</b>: 24 sisi dari 91 kemungkinan — matrix akan 89% kosong.</div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="6">
+  <p class="kicker">Materi 1 · Graph</p>
+  <h2>Dijkstra — dan kaitan pertama dengan materi Queue</h2>
+  <pre><span class="c">// graph.js — frontier Dijkstra memakai heap dari materi Queue</span>
+<span class="k">import</span> { BinaryHeap } <span class="k">from</span> <span class="s">'./queue.js'</span>;
+
+<span class="k">const</span> frontier = <span class="k">new</span> BinaryHeap((a, b) => a.d - b.d);
+frontier.push({ id: start, d: <span class="s">0</span> });
+
+<span class="k">while</span> (!frontier.isEmpty) {
+  <span class="k">const</span> { id, d } = frontier.pop();
+  <span class="k">if</span> (done.has(id)) <span class="k">continue</span>;        <span class="c">// entri basi (lazy deletion)</span>
+  done.add(id);
+  <span class="k">for</span> (<span class="k">const</span> [next, w] <span class="k">of</span> <span class="k">this</span>.neighbors(id)) {
+    <span class="k">const</span> alt = d + w;                <span class="c">// relaksasi sisi</span>
+    <span class="k">if</span> (alt &lt; (dist.get(next) ?? Infinity)) {
+      dist.set(next, alt); prev.set(next, id);
+      frontier.push({ id: next, d: alt });
+    }
+  }
+}</pre>
+  <div class="cols">
+    <div class="card"><h4>Kompleksitas</h4>
+      <p><b>O((V + E) log V)</b> waktu, O(V + E) ruang.<br>
+      Tanpa heap: pemilihan simpul terkecil jadi O(V) → Dijkstra merosot ke <b>O(V²)</b>.</p></div>
+    <div class="card"><h4>Syarat kebenaran</h4>
+      <p>Semua bobot ≥ 0 — terpenuhi karena waktu tempuh fisik tak pernah negatif.
+        <span class="mono">addEdge()</span> tetap melempar <span class="mono">RangeError</span> sebagai pengaman.</p></div>
+  </div>
+  <div class="foot">Dijkstra memilih sendiri: <b>tangga</b> untuk naik 1 lantai (2,0 &lt; 2,1) tetapi <b>lift</b> untuk 6 lantai (3,6 &lt; 12,0).</div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="7">
+  <p class="kicker">Materi 1 · Graph</p>
+  <h2>Urutan kunjungan: TSP, jadi pakai heuristik</h2>
+  <div class="cols">
+    <div>
+      <p>Menentukan urutan singgah adalah <b>Travelling Salesman Problem</b> — NP-hard.
+        Solusi eksak: O(n!) brute force, atau O(n²·2ⁿ) Held–Karp.</p>
+      <p class="muted">14 titik ≈ <b>8,7 × 10¹⁰ permutasi.</b> Admin butuh jawaban dalam milidetik.</p>
+      <h3>Dua tahap</h3>
+      <ul>
+        <li><b>Nearest Neighbour</b> O(k²) — selalu lompat ke titik terdekat yang belum dikunjungi. Cepat tapi rakus.</li>
+        <li><b>Perbaikan 2-opt</b> O(k²)/sapuan — balik sub-rute selama total waktu turun; menghapus jalur yang menyilang.</li>
+      </ul>
+      <p><b>Jujur soal kualitas:</b> NN saja bisa meleset ~25% dari optimum; 2-opt menekannya ke ~5%.
+        Antarmuka menyebutnya <b>“rute usulan”</b>, bukan rute optimal.</p>
+    </div>
+    <div>
+      <h3>Hasil pada graf kampus</h3>
+      <table>
+        <thead><tr><th class="n">Titik</th><th class="n">Hasil</th><th class="n">Tanpa optimasi</th><th class="n">Hemat</th></tr></thead>
+        <tbody>
+          <tr><td class="n">4</td><td class="n">35,8</td><td class="n">41,8</td><td class="n">6,0</td></tr>
+          <tr><td class="n">6</td><td class="n">39,2</td><td class="n">51,8</td><td class="n">12,6</td></tr>
+          <tr><td class="n">8</td><td class="n">41,6</td><td class="n">62,6</td><td class="n">21,0</td></tr>
+          <tr><td class="n">10</td><td class="n">42,9</td><td class="n">80,0</td><td class="n">37,1</td></tr>
+          <tr class="hi"><td class="n">14</td><td class="n">42,9</td><td class="n">108,8</td><td class="n">65,9</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Satuan menit. “Tanpa optimasi” = urutan apa adanya dari antrean prioritas, yang diurutkan
+        menurut urgensi dan sama sekali tidak memperhatikan letak geografis.</p>
+      <p class="big">61% lebih singkat</p>
+      <p class="muted">untuk 14 titik — dihitung dalam <b>0,61 ms</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-n="8">
+  <p class="kicker">Materi 2 · Queue</p>
+  <h2>FIFO: kenapa circular buffer, bukan <span class="mono">shift()</span></h2>
+  <pre><span class="c">// queue.js — dequeue hanya memindahkan indeks kepala</span>
+dequeue() {
+  <span class="k">if</span> (<span class="k">this</span>._size === <span class="s">0</span>) <span class="k">return</span> undefined;
+  <span class="k">const</span> item = <span class="k">this</span>._buf[<span class="k">this</span>._head];
+  <span class="k">this</span>._buf[<span class="k">this</span>._head] = undefined;   <span class="c">// lepaskan referensi agar bisa di-GC</span>
+  <span class="k">this</span>._head = (<span class="k">this</span>._head + <span class="s">1</span>) % <span class="k">this</span>._buf.length;
+  <span class="k">this</span>._size -= <span class="s">1</span>;
+  <span class="k">return</span> item;
+}</pre>
+  <p><span class="mono">Array#shift()</span> harus menggeser seluruh elemen sisa — <b>O(n) per operasi</b>,
+    jadi <b>O(n²)</b> untuk mengosongkan antrean. Circular buffer menjaga <b>O(1)</b>.</p>
+  <h3>Pengukuran: mengosongkan antrean</h3>
+  <div class="bar"><span class="nm">10.000</span><span class="fill" style="width:6px"></span><span class="cap">0,7 ms · circular</span></div>
+  <div class="bar"><span class="nm"></span><span class="fill alt" style="width:24px"></span><span class="cap">2,9 ms · shift()</span></div>
+  <div class="bar"><span class="nm">50.000</span><span class="fill" style="width:8px"></span><span class="cap">1,4 ms · circular</span></div>
+  <div class="bar"><span class="nm"></span><span class="fill alt" style="width:180px"></span><span class="cap">183,9 ms · shift()</span></div>
+  <div class="bar"><span class="nm">200.000</span><span class="fill" style="width:10px"></span><span class="cap">4,0 ms · circular</span></div>
+  <div class="bar"><span class="nm"></span><span class="fill alt" style="width:560px"></span><span class="cap">2.926,7 ms · shift()</span></div>
+  <div class="foot"><b>732× lebih cepat</b> pada 200.000 elemen. <span class="mono">enqueue</span> O(1) amortisasi — buffer digandakan paling banyak log₂n kali.</div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-n="9">
+  <p class="kicker">Materi 2 · Queue</p>
+  <h2>Antrean prioritas: skor urgensi tiket</h2>
+  <div class="cols">
+    <div>
+      <pre>skor = <span class="s">100</span>·bobot_urgensi
+     + <span class="s">10</span>·vote_segera
+     +  <span class="s">5</span>·bobot_status
+     +     umur_hari</pre>
+      <table>
+        <thead><tr><th>Suku</th><th>Alasan</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">100·urgensi</td><td>penilaian teknis, mendominasi</td></tr>
+          <tr><td class="mono">10·vote</td><td>10 suara = naik satu tingkat urgensi</td></tr>
+          <tr><td class="mono">5·status</td><td>tiket dibuka ulang = perbaikan gagal</td></tr>
+          <tr><td class="mono">umur_hari</td><td>mencegah <b>starvation</b> tiket lama</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Contoh nyata: <span class="mono">FR-0019</span> (tinggi, 4 vote, 54 hari) = <b>394</b>;
+        <span class="mono">FR-0021</span> (sedang, 0 vote, 26 hari) = <b>231</b>.</p>
+    </div>
+    <div>
+      <h3>Binary heap, dibuat stabil</h3>
+      <pre><span class="k">new</span> BinaryHeap((a, b) =>
+  (b.score - a.score) <span class="c">// skor besar dulu</span>
+  || (a.seq - b.seq)); <span class="c">// seri → yang dulu masuk</span></pre>
+      <p>Heap biner <b>tidak stabil</b> secara alami — dua tiket berskor sama bisa bertukar posisi tiap muat ulang,
+        dan itu membingungkan admin. Nomor urut masuk <span class="mono">seq</span> menjadi pemecah seri.</p>
+      <p class="muted">Efeknya: antrean prioritas <b>jatuh kembali menjadi FIFO</b> ketika semua skor sama.</p>
+      <table>
+        <thead><tr><th>Operasi</th><th class="n">FIFO</th><th class="n">Prioritas</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">enqueue</td><td class="n">O(1)*</td><td class="n">O(log n)</td></tr>
+          <tr><td class="mono">dequeue</td><td class="n">O(1)</td><td class="n">O(log n)</td></tr>
+          <tr><td class="mono">peek</td><td class="n">O(1)</td><td class="n">O(1)</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">* amortisasi</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-n="10">
+  <p class="kicker">Materi 3a · Searching</p>
+  <h2>Tiga bentuk pertanyaan, tiga algoritma</h2>
+  <div class="cols-3">
+    <div class="card"><h4>Kode persis → Binary search</h4>
+      <p><span class="mono">FR-0019</span> — buang separuh ruang pencarian tiap langkah.</p>
+      <p><b>O(log n)</b> waktu, O(1) ruang.</p>
+      <p class="muted">Membandingkan <b>angka</b>, bukan teks: secara leksikografis
+        <span class="mono">"FR-10000" &lt; "FR-9999"</span> — salah.</p></div>
+    <div class="card"><h4>Kata kunci → Sequential search</h4>
+      <p>“kloset toilet” — substring bisa di mana saja, pengurutan tidak membantu.</p>
+      <p><b>O(n·m)</b> — di sini O(n) memang <b>optimal</b>, bukan kelalaian.</p>
+      <p class="muted">Logika AND: semua kata harus cocok, sehingga kueri mempersempit.</p></div>
+    <div class="card"><h4>Kategori → Indeks hash</h4>
+      <p>Gedung, kategori, status, urgensi → inverted index.</p>
+      <p>Bangun <b>O(n)</b> sekali, lookup <b>O(1)</b>.</p>
+      <p class="muted">Trade-off ruang vs waktu. Irisan dimulai dari <b>bucket terkecil</b>.</p></div>
+  </div>
+  <h3>Binary vs sequential — jumlah perbandingan nyata</h3>
+  <table>
+    <thead><tr><th class="n">n</th><th class="n">binary</th><th class="n">sequential</th><th class="n">rasio</th><th class="n">⌈log₂n⌉</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1.000</td><td class="n">10</td><td class="n">1.000</td><td class="n">100×</td><td class="n">10</td></tr>
+      <tr><td class="n">10.000</td><td class="n">14</td><td class="n">10.000</td><td class="n">714×</td><td class="n">14</td></tr>
+      <tr><td class="n">100.000</td><td class="n">17</td><td class="n">100.000</td><td class="n">5.882×</td><td class="n">17</td></tr>
+      <tr class="hi"><td class="n">1.000.000</td><td class="n">20</td><td class="n">1.000.000</td><td class="n">50.000×</td><td class="n">20</td></tr>
+    </tbody>
+  </table>
+  <div class="foot">Kolom binary <b>persis sama</b> dengan ⌈log₂n⌉ — bukti langsung kelas O(log n). Pada 26 tiket nyata: 5 vs 19 perbandingan.</div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-n="11">
+  <p class="kicker">Materi 3b · Sorting</p>
+  <h2>Tiga algoritma ditulis sendiri — kenapa merge sort yang dipakai</h2>
+  <div class="cols">
+    <div>
+      <h3>Data acak</h3>
+      <table>
+        <thead><tr><th class="n">n</th><th class="n">merge</th><th class="n">quick</th><th class="n">insertion</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1.000</td><td class="n">9.085</td><td class="n">10.976</td><td class="n">249.293</td></tr>
+          <tr><td class="n">5.000</td><td class="n">57.685</td><td class="n">64.293</td><td class="n">6.227.078</td></tr>
+          <tr class="hi"><td class="n">20.000</td><td class="n">270.794</td><td class="n">305.354</td><td class="n">99.688.280</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Acuan n·log₂n pada 20.000 = 285.755 — merge sort konsisten <b>di bawahnya</b>,
+        berkat cutoff insertion sort dan pelewatan merge.</p>
+    </div>
+    <div>
+      <h3>Data sudah terurut</h3>
+      <table>
+        <thead><tr><th class="n">n</th><th class="n">merge</th><th class="n">quick</th><th class="n">insertion</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1.000</td><td class="n">999</td><td class="n">7.879</td><td class="n">999</td></tr>
+          <tr><td class="n">5.000</td><td class="n">4.999</td><td class="n">49.497</td><td class="n">4.999</td></tr>
+          <tr class="hi"><td class="n">20.000</td><td class="n">19.999</td><td class="n">237.963</td><td class="n">19.999</td></tr>
+        </tbody>
+      </table>
+      <p>Merge sort turun ke <b>O(n)</b> berkat satu baris:</p>
+      <pre><span class="k">if</span> (compare(arr[mid], arr[mid+<span class="s">1</span>]) &lt;= <span class="s">0</span>) <span class="k">return</span>;
+<span class="c">// sudah terurut — lewati merge</span></pre>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:4px">
+    <div class="card"><h4>Merge sort dipilih karena…</h4>
+      <p><b>Stabil</b> — tiket berurgensi sama tetap pada urutan sebelumnya, jadi pengurutan berlapis dapat diprediksi admin.</p>
+      <p><b>O(n log n) terjamin</b> — tanpa kasus terburuk O(n²) pada data hampir terurut, dan data antrean memang sering begitu.</p></div>
+    <div class="card"><h4>Quick sort tetap aman</h4>
+      <p>Pivot <b>median-of-three</b> mencegah kemerosotan: 237.963 ≪ 20.000² = 4×10⁸.</p>
+      <p>Rekursi hanya pada sisi kecil → kedalaman tumpukan dijamin O(log n).</p>
+      <p class="muted">Tetapi 12× lebih banyak perbandingan daripada merge di data terurut.</p></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-n="12">
+  <p class="kicker">Keterkaitan</p>
+  <h2>Dua kaitan di dalam kode, bukan hanya di alur tampilan</h2>
+  <div class="cols">
+    <div class="card" style="border-left:4px solid var(--pri)">
+      <h4>Kaitan 1 — Queue menopang Graph</h4>
+      <pre style="margin-top:4px"><span class="c">// graph.js</span>
+<span class="k">import</span> { BinaryHeap } <span class="k">from</span> <span class="s">'./queue.js'</span>;
+<span class="k">const</span> frontier = <span class="k">new</span> BinaryHeap(
+  (a, b) => a.d - b.d);</pre>
+      <p>Heap yang ditulis untuk antrean prioritas tiket menjadi <b>frontier algoritma Dijkstra</b>.</p>
+      <p class="muted">Tanpa heap, Dijkstra merosot dari O((V+E) log V) menjadi <b>O(V²)</b>.</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--acc)">
+      <h4>Kaitan 2 — Sorting menopang Searching</h4>
+      <pre style="margin-top:4px"><span class="c">// search.js</span>
+<span class="k">return</span> {
+  byCode: sortBy(reports, <span class="s">'kode'</span>),
+  <span class="c">// ↑ prasyarat binary search</span>
+  …
+};</pre>
+      <p>Binary search <b>hanya sah</b> di atas data terurut — prasyarat itu dipenuhi materi Sorting.</p>
+      <p class="muted">Tanpa Sorting, Searching turun dari O(log n) kembali ke <b>O(n)</b>.</p>
+    </div>
+  </div>
+  <h3>Arah balik: Graph mengisi ulang Queue</h3>
+  <pre><span class="k">const</span> batchDetail = batch.map((r) => ({
+  report: r,
+  node: reportToNode(r),
+  stop: stopIndex.get(node),        <span class="c">// singgah ke-berapa</span>
+  etaMinutes: arrival.get(node),    <span class="c">// menit ke-berapa teknisi tiba</span>
+}));</pre>
+  <div class="foot">Kartu antrean lalu menampilkan “singgah ke-2, perkiraan tiba menit ke-8” — informasi yang baru ada setelah keempat tahap berjalan.</div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-n="13">
+  <p class="kicker">Demonstrasi</p>
+  <h2>Satu jalan nyata di <span class="mono">#/admin/sda</span></h2>
+  <p>Penyaring status <span class="mono">menunggu</span> · urut <b>urgensi</b> · mode antrean <b>prioritas</b> · batch 5 tiket.</p>
+  <table>
+    <thead><tr><th>Tahap</th><th>Hasil</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag">1 Searching</span></td><td>5 dari 26 tiket — indeks hash status, O(1)</td></tr>
+      <tr><td><span class="tag">2 Sorting</span></td><td>5 tiket terurut dengan <b>6 perbandingan</b> merge sort</td></tr>
+      <tr><td><span class="tag">3 Queue</span></td><td>5 <span class="mono">enqueue</span> → <span class="mono">peek()</span> → 5 <span class="mono">dequeue</span>:
+        <span class="mono">FR-0023, FR-0021, FR-0025, FR-0018, FR-0026</span></td></tr>
+      <tr class="hi"><td><span class="tag">4 Graph</span></td><td>5 tiket → <b>3 lokasi unik</b> → <span class="mono">POS → TAMAN → A2 → A7 → POS</span> = <b>19,2 menit</b></td></tr>
+    </tbody>
+  </table>
+  <h3>Kenapa 5 tiket hanya butuh 3 titik singgah</h3>
+  <ul>
+    <li><span class="mono">FR-0025</span> (Loker) dan <span class="mono">FR-0026</span> (Wallpaper) — sama-sama di <b>Gym, Gedung A Lantai 7</b></li>
+    <li><span class="mono">FR-0021</span> (Water fountain, Musholla) dan <span class="mono">FR-0018</span> (Cermin wastafel, Toilet) — sama-sama di <b>Gedung A Lantai 2</b></li>
+    <li><span class="mono">FR-0023</span> (Area lobi) — di <b>Taman &amp; Area Terbuka</b></li>
+  </ul>
+  <div class="foot">Karena itu <span class="mono">groupReportsByNode()</span> bekerja pada <b>lokasi</b>, bukan pada jumlah tiket.</div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-n="14">
+  <p class="kicker">Demonstrasi</p>
+  <h2>Lift rusak mengubah rute — dan itu tiket nyata</h2>
+  <div class="cols">
+    <div>
+      <p>Tiket <span class="mono">FR-0017</span> “Lift A2” dan <span class="mono">FR-0022</span> “Lift A1” adalah laporan
+        <b>lift rusak</b> yang benar-benar ada di basis data.</p>
+      <p>Kotak centang di halaman admin mematikan sisi lift pada graf. Dijkstra lalu menghitung ulang dan
+        <b>beralih sendiri ke jalur tangga</b> — tanpa satu baris pun logika khusus.</p>
+      <pre><span class="c">// test/graph.test.mjs</span>
+assert.equal(liftMati.cost, <span class="s">6</span> * <span class="s">2.0</span>);
+<span class="c">// tanpa lift: enam kali naik tangga</span>
+assert.equal(liftMati.path.length, <span class="s">7</span>);
+<span class="c">// melewati setiap lantai satu per satu</span></pre>
+    </div>
+    <div>
+      <h3>A1 → A7 (Gedung A, lantai 1 ke 7)</h3>
+      <div class="bar"><span class="nm">Lift normal</span><span class="fill" style="width:90px"></span><span class="cap">3,6 mnt</span></div>
+      <div class="bar"><span class="nm">Lift rusak</span><span class="fill alt" style="width:300px"></span><span class="cap">12,0 mnt</span></div>
+      <p class="muted">Gedung B tidak terdampak — diuji eksplisit.</p>
+      <h3>Dampak pada rute lengkap</h3>
+      <div class="bar"><span class="nm">Lift normal</span><span class="fill" style="width:140px"></span><span class="cap">14 mnt</span></div>
+      <div class="bar"><span class="nm">Lift rusak</span><span class="fill alt" style="width:240px"></span><span class="cap">24 mnt</span></div>
+      <p>Inilah alasan model spasial harus berupa <b>graf berbobot</b>, bukan sekadar daftar jarak:
+        jalur tercepat berubah mengikuti kondisi gedung.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-n="15">
+  <p class="kicker">Pengujian</p>
+  <h2>56 unit test — dan satu bug pemodelan yang tertangkap</h2>
+  <div class="cols-3" style="margin-bottom:18px">
+    <div class="stat"><span class="n">56</span><span class="l">test, seluruhnya lulus</span></div>
+    <div class="stat"><span class="n">0</span><span class="l">dependensi eksternal</span></div>
+    <div class="stat"><span class="n">3</span><span class="l">berkas test</span></div>
+  </div>
+  <h3>Bug yang ditemukan sebelum sampai ke antarmuka</h3>
+  <pre><span class="c">✗ Dijkstra memilih tangga untuk naik satu lantai, lift untuk lantai tinggi</span>
+  AssertionError: <span class="s">2.1 !== 2</span></pre>
+  <p><b>Penyebab: sisi paralel.</b> Lantai 1 dan 2 terhubung tangga (2,0 mnt) <i>sekaligus</i> lift (2,1 mnt).
+    Adjacency list hanya menyimpan satu bobot per pasangan, sehingga sisi lift <b>menimpa</b> sisi tangga —
+    Dijkstra melaporkan waktu tempuh lebih lama daripada kenyataan.</p>
+  <pre><span class="c">// perbaikan: simpan bobot TERKECIL bila sisi sudah ada</span>
+<span class="k">const</span> best = existing === undefined ? weight : Math.min(existing, weight);</pre>
+  <p class="muted">Contoh konkret unit test menemukan <b>kesalahan pemodelan</b>, bukan sekadar kesalahan ketik.
+    Benar secara semantik pula: teknisi bebas memilih jalur tercepat yang tersedia.</p>
+  <div class="foot">Cakupan lain: kasus batas (antrean kosong, array 0/1/2 elemen, simpul terisolasi), stabilitas merge sort,
+    determinisme tujuh kunci urut, simetri matriks jarak, anti-regresi median-of-three.</div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-n="16">
+  <p class="kicker">Integrasi</p>
+  <h2>Menempel tanpa merusak: empat baris</h2>
+  <p>Repositori <b>FastRepRev tidak diubah</b> dan basis data <b>Supabase tidak diubah</b>.
+    Penyambungan hanya <b>menambah</b> baris — tidak ada satu pun yang dihapus.</p>
+  <pre><span class="c">// public/js/app.js — 3 baris</span>
+<span class="k">+ import</span> * <span class="k">as</span> adminSdaView <span class="k">from</span> <span class="s">'./views/admin-sda.js'</span>;
+
+<span class="k">+</span> { re: /^\/admin\/sda$/, view: adminSdaView, nav: <span class="s">'sda'</span>,
+<span class="k">+</span>   title: <span class="s">'Struktur Data &amp; Algoritma'</span>, admin: <span class="k">true</span> },
+
+<span class="k">+</span> { key: <span class="s">'sda'</span>, href: <span class="s">'#/admin/sda'</span>, icon: <span class="s">'chart'</span>, label: <span class="s">'Struktur Data &amp; Algoritma'</span> },
+
+<span class="c">// public/index.html — 1 baris</span>
+<span class="k">+</span> &lt;link rel=<span class="s">"stylesheet"</span> href=<span class="s">"/css/sda.css"</span>&gt;</pre>
+  <table>
+    <thead><tr><th>Risiko</th><th>Mengapa tidak terjadi</th></tr></thead>
+    <tbody>
+      <tr><td>Tabrakan rute</td><td>Regex lama berjangkar penuh — <span class="mono">/^\/admin$/</span> tidak menangkap <span class="mono">/admin/sda</span></td></tr>
+      <tr><td>Tabrakan CSS</td><td>Semua selektor baru berawalan <span class="mono">.sda-</span></td></tr>
+      <tr><td>Perubahan API</td><td>Hanya <span class="mono">GET /api/reports</span> dan <span class="mono">GET /api/meta</span> — endpoint baca yang sudah ada</td></tr>
+      <tr><td>Perubahan database</td><td>Nol DDL, nol tulis</td></tr>
+    </tbody>
+  </table>
+  <div class="foot">Membatalkan integrasi: <span class="mono">patch -R</span> lalu hapus folder <span class="mono">public/js/sda/</span>. Repo kembali persis seperti semula.</div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-n="17">
+  <p class="kicker">Penutup</p>
+  <h2>Kesimpulan</h2>
+  <ul>
+    <li>Tiga materi SDA diterapkan pada <b>aplikasi yang sudah berjalan</b> dengan data asli: 26 laporan, 2 gedung, 13 lantai, 234 ruangan, 67 suara.</li>
+    <li>Tersusun sebagai <b>satu rantai kerja</b>, diperkuat dua kaitan struktural di dalam kode:
+      heap materi Queue menjadi frontier Dijkstra, dan <span class="mono">sortBy('kode')</span> menjadi prasyarat binary search.</li>
+    <li><b>Kebenaran terbukti</b> — 56 unit test lulus; pengujian bahkan menemukan satu bug pemodelan nyata.</li>
+    <li><b>Kompleksitas terbukti empiris</b> — binary search persis ⌈log₂n⌉ sampai n = 10⁶; circular buffer 732× lebih cepat dari <span class="mono">shift()</span>.</li>
+    <li><b>Manfaat terukur</b> — rute teknisi 108,8 → 42,9 menit untuk 14 titik, dihitung dalam 0,61 ms.</li>
+    <li><b>Tidak merusak apa pun</b> — nol perubahan pada repo asal dan basis data.</li>
+  </ul>
+  <h3>Cara menjalankan</h3>
+  <pre>git clone https://github.com/Azwarrian/FastRepSDA
+cd FastRepSDA
+
+npm test        <span class="c"># 56 unit test</span>
+npm run bench   <span class="c"># pengukuran kompleksitas empiris</span>
+npm run dev     <span class="c"># demo di http://localhost:4000</span></pre>
+  <p class="muted">Tanpa dependensi yang perlu dipasang — Node.js ≥ 20 dan API browser standar.</p>
+  <div class="foot">Laporan lengkap: <span class="mono">docs/02-laporan-sda.md</span> · Panduan integrasi: <span class="mono">docs/03-integrasi-ke-fastreprev.md</span></div>
+</section>
+
+</div>
+<script>
+  // Navigasi papan ketik: panah / spasi untuk berpindah slide.
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+  // Lacak slide yang sedang terlihat agar panah melanjutkan dari posisi itu.
+  const obs = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) i = slides.indexOf(en.target);
+  }, { threshold: 0.5 });
+  slides.forEach((s) => obs.observe(s));
+</script>
+</body>
+</html>

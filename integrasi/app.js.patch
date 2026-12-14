@@ -1,0 +1,26 @@
+--- public/js/app.js
++++ public/js/app.js
+@@ -11,6 +11,7 @@
+ import * as adminStatsView from './views/admin-stats.js';
+ import * as adminRenoView from './views/admin-renovations.js';
+ import * as adminLocView from './views/admin-locations.js';
++import * as adminSdaView from './views/admin-sda.js';
+ 
+ const root = document.getElementById('root');
+ 
+@@ -24,6 +25,7 @@
+   { re: /^\/admin\/statistik$/, view: adminStatsView, nav: 'statistik', title: 'Statistik', admin: true },
+   { re: /^\/admin\/renovasi$/, view: adminRenoView, nav: 'renovasi', title: 'Info Renovasi', admin: true },
+   { re: /^\/admin\/lokasi$/, view: adminLocView, nav: 'lokasi', title: 'Master Lokasi', admin: true },
++  { re: /^\/admin\/sda$/, view: adminSdaView, nav: 'sda', title: 'Struktur Data & Algoritma', admin: true },
+ ];
+ 
+ let metaCache = null;
+@@ -58,6 +60,7 @@
+     { key: 'statistik', href: '#/admin/statistik', icon: 'chart', label: 'Statistik' },
+     { key: 'renovasi', href: '#/admin/renovasi', icon: 'megaphone', label: 'Info Renovasi' },
+     { key: 'lokasi', href: '#/admin/lokasi', icon: 'building', label: 'Master Lokasi' },
++    { key: 'sda', href: '#/admin/sda', icon: 'chart', label: 'Struktur Data & Algoritma', short: 'SDA' },
+   ];
+   return { items, admin };
+ }

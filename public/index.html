@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5e4f">
+  <meta name="description" content="Demo implementasi Struktur Data & Algoritma (Graph, Queue, Searching & Sorting) pada alur penanganan laporan kerusakan fasilitas kampus FastRep.">
+  <title>FastRep SDA — Graph, Queue, Searching &amp; Sorting</title>
+  <link rel="icon" href="/assets/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/sda.css">
+  <script type="module" src="/js/demo.js"></script>
+</head>
+<body>
+  <!--
+    Harness demo FastRepSDA.
+    Halaman ini BUKAN bagian dari aplikasi FastRep. Fungsinya hanya memuat
+    views/admin-sda.js di luar deployment supaya fiturnya bisa diuji tanpa
+    login dan tanpa kredensial Supabase. Di dalam FastRepRev, berkas view
+    yang sama dirender oleh router #/admin/sda.
+  -->
+  <header class="sda-demo-head">
+    <img src="/assets/logo.jpg" alt="">
+    <span>
+      <b>FastRep · Struktur Data &amp; Algoritma</b>
+      <small>Harness demo — berkas view yang sama dengan rute <code>#/admin/sda</code> di FastRepRev</small>
+    </span>
+  </header>
+  <main class="sda-demo-main page" id="root" tabindex="-1">
+    <div class="state" style="min-height:50dvh;justify-content:center">
+      <span class="btn btn-ghost" aria-hidden="true"><span class="spin"></span></span>
+      <span>Memuat modul SDA…</span>
+    </div>
+  </main>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:24px">Demo ini membutuhkan JavaScript (ES modules) agar dapat berjalan.</p></noscript>
+</body>
+</html>
